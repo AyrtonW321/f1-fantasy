@@ -1,7 +1,7 @@
-# Graph Report - f1-fantasy  (2026-11-26)
+# Graph Report - f1-fantasy  (2026-12-11)
 
 ## Corpus Check
-- 87 files · ~45,376 words
+- 87 files · ~45,369 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e91a844f`
+- Built from commit: `70da7697`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,15 +35,15 @@
 - poisson.py
 - app.py
 - evaluate_seasons.py
+- snapshot_official
 - dnf_probability
 - InfeasibleTeam
 - evaluate_overtakes.py
+- scoring.py
 - replay_gain
 - Path
+- walkforward.py
 - main
-- _chip_select
-- DriverLine
-- driver_code
 - f1-fantasy
 
 ## God Nodes (most connected - your core abstractions)
@@ -92,8 +92,8 @@ Cohesion: 0.13
 Nodes (48): finish_mismatches(), gate_mismatches(), DataFrame, Every TI row of every completed session scored with the rules, compared with the, One CSV for all seasons: this season's rows are replaced and other seasons' rows, TI numeric finishing positions compared with Jolpica's, for every completed sess, Report only, not a gate: our fantasy_points totals against mzafram Round_Fantasy, _save_season_csv() (+40 more)
 
 ### Community 4 - "walkforward.py"
-Cohesion: 0.50
-Nodes (5): historical_value(), DataFrame, Points the chip would have added in one past round (points and mu already cut to, Mean replay gain over earlier completed rounds, sprint weekends vs normal ones k, replay_gain()
+Cohesion: 0.21
+Nodes (25): _driver_points(), DriverLine, _pit_points(), PitResult, Exception, A rule needed for this score is null (never observed) or not defined., score_constructor(), score_driver() (+17 more)
 
 ### Community 5 - "vault.py"
 Cohesion: 0.18
@@ -155,6 +155,10 @@ Nodes (38): os, pytest, RuntimeError, _key(), main(), MissingKeyError, _openssl(
 Cohesion: 0.17
 Nodes (14): shutil, tables(), test_apply_transfers_writes_backup_team_and_history(), test_final_fix(), test_history_points_applies_boost_chip_and_penalty(), test_official_points_override(), test_round_chip(), test_round_source_confirm_and_review() (+6 more)
 
+### Community 24 - "snapshot_official"
+Cohesion: 0.20
+Nodes (21): _blank_zero(), _constructor_lines(), _jolpica_finishes(), _load(), _official_inconsistent(), _official_index(), _official_parts(), _official_rank() (+13 more)
+
 ### Community 25 - "dnf_probability"
 Cohesion: 0.05
 Nodes (68): io, json, _capture(), default_steps(), due(), execute(), _http(), lagging_sources() (+60 more)
@@ -167,6 +171,10 @@ Nodes (18): baseline_mu(), lock(), mu_of(), points(), prices(), races(), rows: (
 Cohesion: 0.14
 Nodes (27): bonus_points(), driver_line(), parse_pit(), parse_teamwork(), _points(), _position(), Path, Session (+19 more)
 
+### Community 29 - "scoring.py"
+Cohesion: 0.20
+Nodes (10): _applied(), _chip_select(), Per-team chip picker: defaults to the chip advice; locked to the logged chip onc, True once 'I made these transfers' logged this round (with or without a chip); s, advised_chip(), Per logged round: assets out and in versus the previous logged lineup (first row, Chip logged for that round, if any., Chip the plan_chips advice recommends for round_ ('Round N: <chip>;'), None for (+2 more)
+
 ### Community 30 - "replay_gain"
 Cohesion: 0.11
 Nodes (44): _actual_points(), DataFrame, _rule(), apply_transfers(), assets(), confirm_round(), final_fix(), _history() (+36 more)
@@ -175,21 +183,13 @@ Nodes (44): _actual_points(), DataFrame, _rule(), apply_transfers(), assets(), c
 Cohesion: 0.14
 Nodes (17): _choose_and_apply(), _confirm_banner(), _edit_form(), _final_fix(), _mu(), _race_name(), rounds: round numbers the saved lineup can be recorded as played in (next round, Ask the user to confirm the lineup logged for the last race (or record one if no (+9 more)
 
-### Community 33 - "main"
-Cohesion: 0.20
-Nodes (21): _blank_zero(), _constructor_lines(), _jolpica_finishes(), _load(), _official_inconsistent(), _official_index(), _official_parts(), _official_rank() (+13 more)
-
-### Community 34 - "_chip_select"
-Cohesion: 0.20
-Nodes (10): _applied(), _chip_select(), Per-team chip picker: defaults to the chip advice; locked to the logged chip onc, True once 'I made these transfers' logged this round (with or without a chip); s, advised_chip(), Per logged round: assets out and in versus the previous logged lineup (first row, Chip logged for that round, if any., Chip the plan_chips advice recommends for round_ ('Round N: <chip>;'), None for (+2 more)
-
-### Community 35 - "DriverLine"
-Cohesion: 0.21
-Nodes (25): _driver_points(), DriverLine, _pit_points(), PitResult, Exception, A rule needed for this score is null (never observed) or not defined., score_constructor(), score_driver() (+17 more)
-
-### Community 36 - "driver_code"
+### Community 32 - "walkforward.py"
 Cohesion: 0.43
 Nodes (5): driver_code(), Shared helper for Jolpica driver identity., Three-letter code of a Jolpica Driver dict; falls back to familyName[:3] upper w, test_falls_back_to_family_name(), test_uses_code_when_present()
+
+### Community 33 - "main"
+Cohesion: 0.50
+Nodes (5): historical_value(), DataFrame, Points the chip would have added in one past round (points and mu already cut to, Mean replay gain over earlier completed rounds, sprint weekends vs normal ones k, replay_gain()
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `f1-fantasy`
@@ -199,7 +199,7 @@ Nodes (5): driver_code(), Shared helper for Jolpica driver identity., Three-lett
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `load_rules()` connect `optimize` to `crosscheck.py`, `test_build_tables.py`, `_chip_select`, `DriverLine`, `test_scoring_gate.py`, `pandas`, `test_community_pull.py`, `snapshot_official`, `test_rolling.py`, `evaluate_overtakes.py`, `replay_gain`, `Path`?**
+- **Why does `load_rules()` connect `optimize` to `crosscheck.py`, `test_build_tables.py`, `test_scoring_gate.py`, `walkforward.py`, `pandas`, `test_community_pull.py`, `snapshot_official`, `test_rolling.py`, `evaluate_overtakes.py`, `scoring.py`, `replay_gain`, `Path`?**
   _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Why does `robust_mu()` connect `test_community_pull.py` to `crosscheck.py`, `pandas`, `test_rolling.py`, `InfeasibleTeam`, `replay_gain`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._

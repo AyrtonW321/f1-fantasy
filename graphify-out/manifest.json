@@ -410,8 +410,8 @@
     "semantic_hash": ""
   },
   "src/ui/logic.py": {
-    "mtime": 1795674227.5798159,
-    "ast_hash": "2db74a4ca791a6114bf8175dd0ce02e2",
+    "mtime": 1796972406.7518904,
+    "ast_hash": "779482ed73821fbeeeb511722b514b2f",
     "semantic_hash": ""
   },
   "tests/test_ui_logic.py": {

@@ -201,7 +201,7 @@ def top_teams(state: TeamState | None, budget: float = 100.0, n: int = 5, exclud
     (no transfer limits); otherwise teams reachable from state (its own budget, transfer penalties).
     chip (with a state): the one best team for that chip (limitless, wildcard, x3_boost with boost3 set);
     a chip that does not change the team (autopilot, no_negative, final_fix) gives the normal list.
-    leads: (boosted ids, priciest ids) of other teams (taken_leads); neither may lead this team."""
+    leads: (boosted ids, priciest ids) of other teams (taken_leads); boosted ids may not be boosted here."""
     t = tables or _tables()
     if season is None or round_ is None:
         season, round_ = next_round(t)
@@ -226,30 +226,28 @@ def top_teams(state: TeamState | None, budget: float = 100.0, n: int = 5, exclud
 
 
 def taken_leads(n: int, tables=None) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """(boosted drivers, priciest drivers) other teams take next round, so team n leads with someone else.
+    """(boosted drivers, ()) other teams take next round, so team n boosts someone else. The priciest-driver
+    bar is off (2026-12-11): it stopped every other team owning the dearest driver at all.
     A team that logged this round (not a snapshot) counts with that lineup; an unlogged team counts only when
     numbered below n (its own best pick), so lower numbers choose first."""
     t = tables or _tables()
     season, round_ = next_round(t)
-    now = t["prices"][(t["prices"]["season"] == season) & (t["prices"]["round"] == round_)]
-    price = dict(zip(now["asset_id"], now["price"].astype(float)))
-    boosts, priciest = [], []
+    boosts = []
     for m in range(1, 10):
         if m == n or not team_path(m).exists():
             continue
         h = _history(m)
         row = h[(h["si"] == season) & (h["ri"] == round_)]
         if len(row) and (row["source"].iloc[-1] or "app") != "snapshot":
-            drivers, boosted = row["drivers"].iloc[-1].split("|"), [row["boost"].iloc[-1], row["boost3"].iloc[-1]]
+            boosted = [row["boost"].iloc[-1], row["boost3"].iloc[-1]]
         elif m > n:
             continue
         else:  # shortcut: plans the other team without its chip; logged lineups (chip included) win once applied
             d = top_teams(team_state(m, t), n=1, exclude=load(m).get("exclude") or [], tables=t,
                           leads=taken_leads(m, t))[0]
-            drivers, boosted = d.drivers, [d.boost]
+            boosted = [d.boost]
         boosts += [b for b in boosted if b]
-        priciest.append(max(drivers, key=lambda a: price.get(a, 0.0)))
-    return tuple(boosts), tuple(priciest)
+    return tuple(boosts), ()
 
 
 def history_points(n: int, tables=None) -> pd.DataFrame:
